@@ -20,3 +20,11 @@
 }
 
 .topbar-logout{white-space:nowrap;font-size:11px!important;padding:9px 12px!important;border-radius:10px!important}@media(max-width:560px){.topbar-logout{font-size:10px!important;padding:8px 9px!important}.topbar-right{gap:6px}}
+
+/* Definitive mobile drawer state: JS controls both sidebar and body classes. */
+@media (max-width:720px){
+  body.nsms-menu-open #sidebar,
+  #sidebar.menu-open{transform:translate3d(0,0,0)!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+  #sidebar{transform:translate3d(-110%,0,0)!important;visibility:visible!important;opacity:1!important;pointer-events:none!important}
+  #menu-toggle{display:flex!important;align-items:center!important;justify-content:center!important;min-width:44px!important;min-height:44px!important;touch-action:manipulation!important;z-index:1100!important}
+}
