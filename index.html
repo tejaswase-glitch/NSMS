@@ -47,9 +47,9 @@
         <article class="panel"><div class="panel-heading"><div><h3>Academic structure</h3><p class="muted">ANM programme</p></div></div><div class="year-row"><span class="year-badge">01</span><div><b>ANM First Year</b><small>Academic class and records</small></div></div><div class="year-row"><span class="year-badge">02</span><div><b>ANM Second Year</b><small>Academic class and records</small></div></div><div class="helper-note">Only authorized staff can view and manage records. Teachers see assigned classes; administrators manage the college setup.</div></article></div>
       </section>
       <section id="view-students" class="view hidden">
-        <div class="section-toolbar"><div><h1>Students</h1><p class="muted">Student profiles and ANM enrolments.</p></div><button id="add-student-open" class="btn primary admin-only">＋ Add student</button></div>
+        <div class="section-toolbar"><div><h1>Students</h1><p class="muted">Open any student to view their photo, complete academic record and individual report.</p></div><button id="add-student-open" class="btn primary admin-only">＋ Add student</button></div>
         <div class="filters"><input id="student-search" type="search" placeholder="Search name, admission or roll number"><select id="student-year"><option value="">All ANM years</option><option value="1">ANM First Year</option><option value="2">ANM Second Year</option></select></div>
-        <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>Student</th><th>Admission no.</th><th>Roll no.</th><th>ANM year</th><th>Session</th><th>Status</th></tr></thead><tbody id="students-body"><tr><td colspan="6" class="empty">Loading students…</td></tr></tbody></table></div></div>
+        <div id="student-directory" class="student-directory"><div class="empty">Loading student records…</div></div><dialog id="student-detail-dialog" class="modal detail-modal"><div id="student-detail-content"></div></dialog>
       </section>
       <section id="view-attendance" class="view hidden">
         <div class="section-toolbar"><div><h1>Daily attendance</h1><p class="muted">Mark and review attendance by class and date.</p></div></div>
