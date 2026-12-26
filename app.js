@@ -35,6 +35,7 @@ async function createSubject(ev){ev.preventDefault();const {error}=await supabas
 async function handleForm(form,fn){form.addEventListener("submit",async ev=>{try{await fn(ev);}catch(err){console.error(err);notify(err.message||"Something went wrong. Please try again.",true);}});}
 $("login-form").addEventListener("submit",async ev=>{ev.preventDefault();$("login-error").textContent="";const {data,error}=await supabase.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("login-error").textContent=error.message;return;}try{await loadProfile(data.user);}catch(err){await supabase.auth.signOut();$("login-error").textContent=err.message;showLogin();}});
 $("logout-btn").addEventListener("click",async()=>{await supabase.auth.signOut();state.user=null;state.profile=null;showLogin();});
+$("topbar-logout").addEventListener("click",async()=>{const {error}=await supabase.auth.signOut();if(error){showNotice(error.message,"error");return;}state.user=null;state.profile=null;showLogin();});
 document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 $("back-dashboard").addEventListener("click",()=>setView("overview"));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
