@@ -14,7 +14,7 @@ function esc(value=""){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;",
 function yearName(y){return Number(y)===1?"ANM First Year":"ANM Second Year";}
 function setLoading(show){$("loading").classList.toggle("hidden",!show);}
 function showLogin(){setLoading(false);$("login-screen").classList.remove("hidden");$("app-shell").classList.add("hidden");}
-function showApp(){setLoading(false);$("login-screen").classList.add("hidden");$("app-shell").classList.remove("hidden");}
+function showApp(){setLoading(false);$("login-screen").classList.add("hidden");$("app-shell").classList.remove("hidden");installMobileBackHandling();}
 function isAdmin(){return state.profile?.role==="admin";}
 function applyRole(){document.querySelectorAll(".admin-only").forEach(el=>el.classList.toggle("hidden",!isAdmin()));}
 function setView(view){state.currentView=view;document.querySelectorAll(".view").forEach(el=>el.classList.add("hidden"));$("view-"+view)?.classList.remove("hidden");document.querySelectorAll(".nav-item[data-view]").forEach(el=>el.classList.toggle("active",el.dataset.view===view));const titles={overview:"Overview",students:"Students",attendance:"Daily attendance",assessments:"Class tests & marks",setup:"Academic setup"};$("page-title").textContent=titles[view]||"Overview";$("sidebar").classList.remove("menu-open");if(view==="students")loadStudents();if(view==="setup")loadSetup();if(view==="assessments")loadAssessments();}
@@ -37,7 +37,21 @@ $("login-form").addEventListener("submit",async ev=>{ev.preventDefault();$("logi
 $("logout-btn").addEventListener("click",async()=>{await supabase.auth.signOut();state.user=null;state.profile=null;showLogin();});
 document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
-$("menu-toggle").addEventListener("click",()=>$("sidebar").classList.toggle("menu-open"));
+$("menu-toggle").addEventListener("click",()=>{const open=$("sidebar").classList.toggle("menu-open");$("menu-toggle").setAttribute("aria-expanded",String(open));});
+document.addEventListener("click",ev=>{if(window.matchMedia("(max-width:720px)").matches&&$("sidebar").classList.contains("menu-open")&&!ev.target.closest("#sidebar")&&!ev.target.closest("#menu-toggle")){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");}});
+function installMobileBackHandling(){
+  if(!history.state?.nsms){history.pushState({nsms:true},"","#nsms");}
+  window.addEventListener("popstate",()=>{
+    if(document.querySelector("dialog[open]")){document.querySelector("dialog[open]").close();history.pushState({nsms:true},"","#nsms");return;}
+    if($("sidebar").classList.contains("menu-open")){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");history.pushState({nsms:true},"","#nsms");return;}
+    if(state.currentView!=="overview"){setView("overview");history.pushState({nsms:true},"","#nsms");return;}
+    const leave=window.confirm("Do you want to leave NSMS?\n\nChoose Cancel to stay in the software. Android does not allow a web app to close itself.");
+    if(!leave)history.pushState({nsms:true},"","#nsms");
+    else {notify("To close NSMS, use your phone's Recent Apps screen. Your login session will remain saved.");history.pushState({nsms:true},"","#nsms");}
+  });
+}
+
 $("student-search").addEventListener("input",()=>loadStudents());$("student-year").addEventListener("change",()=>loadStudents());
 $("add-student-open").addEventListener("click",()=>{if(!state.classes.length)return notify("Create an academic session and class first.",true);$("student-dialog").showModal();});
 $("create-test-open").addEventListener("click",()=>{if(!state.classes.length||!state.subjects.length)return notify("Create an academic class and subject first.",true);$("test-dialog").showModal();});
