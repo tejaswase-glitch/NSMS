@@ -70,5 +70,37 @@
   </div>
   <dialog id="student-dialog" class="modal"><form id="student-form" class="form-stack"><div class="modal-head"><div><p class="eyebrow">NEW RECORD</p><h2>Add student</h2></div><button type="button" class="icon-btn close-dialog" aria-label="Close">×</button></div><div class="two-fields"><label>Full name<input id="new-full-name" required></label><label>Admission number<input id="new-admission" required></label></div><div class="two-fields"><label>Roll number<input id="new-roll"></label><label>Date of birth<input id="new-dob" type="date"></label></div><div class="two-fields"><label>Student phone<input id="new-phone" type="tel"></label><label>Parent / guardian<input id="new-parent"></label></div><div class="two-fields"><label>Parent phone<input id="new-parent-phone" type="tel"></label><label>ANM class<select id="new-class" required></select></label></div><label>Address<textarea id="new-address" rows="2"></textarea></label><label>Student photo (optional)<input id="new-photo" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn primary full">Save student profile</button></form></dialog>
   <dialog id="test-dialog" class="modal"><form id="test-form" class="form-stack"><div class="modal-head"><div><p class="eyebrow">ASSESSMENT</p><h2>Create class test</h2></div><button type="button" class="icon-btn close-dialog">×</button></div><label>Class<select id="test-class" required></select></label><label>Subject<select id="test-subject" required></select></label><label>Test name<input id="test-title" required placeholder="Unit Test 1"></label><div class="two-fields"><label>Test date<input id="test-date" type="date" required></label><label>Maximum marks<input id="test-max" type="number" min="1" step="0.5" value="20" required></label></div><label>Test type<select id="test-type"><option value="class_test">Class test</option><option value="unit_test">Unit test</option><option value="terminal_exam">Terminal exam</option><option value="practical">Practical</option><option value="assignment">Assignment</option></select></label><button class="btn primary full">Create test</button></form></dialog>
+  <script>
+  (() => {
+    const button = document.getElementById("menu-toggle");
+    const sidebar = document.getElementById("sidebar");
+    if (!button || !sidebar || button.dataset.menuReady) return;
+    button.dataset.menuReady = "true";
+    const setOpen = (open) => {
+      sidebar.classList.toggle("menu-open", open);
+      document.body.classList.toggle("nsms-menu-open", open);
+      button.textContent = open ? "×" : "⋮";
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      sidebar.style.setProperty("transform", open ? "translate3d(0,0,0)" : "translate3d(-110%,0,0)", "important");
+      sidebar.style.setProperty("pointer-events", open ? "auto" : "none", "important");
+      sidebar.style.setProperty("visibility", "visible", "important");
+      sidebar.style.setProperty("opacity", "1", "important");
+    };
+    button.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      setOpen(!sidebar.classList.contains("menu-open"));
+    }, true);
+    document.addEventListener("click", (event) => {
+      if (window.innerWidth <= 720 && sidebar.classList.contains("menu-open") &&
+          !sidebar.contains(event.target) && !button.contains(event.target)) setOpen(false);
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setOpen(false);
+    });
+    window.addEventListener("popstate", () => setOpen(false));
+  })();
+  </script>
   <script type="module" src="./app.js?v=nsms-menu-fix-20261227"></script>
 </body></html>
