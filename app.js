@@ -38,9 +38,9 @@ $("logout-btn").addEventListener("click",async()=>{await supabase.auth.signOut()
 document.querySelectorAll(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 $("back-dashboard").addEventListener("click",()=>setView("overview"));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
-$("menu-toggle").addEventListener("click",()=>{const open=$("sidebar").classList.toggle("menu-open");$("menu-toggle").setAttribute("aria-expanded",String(open));});
-document.addEventListener("click",ev=>{if(window.matchMedia("(max-width:720px)").matches&&$("sidebar").classList.contains("menu-open")&&!ev.target.closest("#sidebar")&&!ev.target.closest("#menu-toggle")){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");}});
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");}});
+$("menu-toggle").addEventListener("click",ev=>{ev.preventDefault();ev.stopPropagation();const side=$("sidebar");const open=!side.classList.contains("menu-open");side.classList.toggle("menu-open",open);side.setAttribute("aria-hidden",String(!open));$("menu-toggle").setAttribute("aria-expanded",String(open));$("menu-toggle").textContent=open?"×":"⋮";});
+document.addEventListener("click",ev=>{if(window.matchMedia("(max-width:720px)").matches&&$("sidebar").classList.contains("menu-open")&&!ev.target.closest("#sidebar")&&!ev.target.closest("#menu-toggle")){$("sidebar").classList.remove("menu-open");$("sidebar").setAttribute("aria-hidden","true");$("menu-toggle").setAttribute("aria-expanded","false");$("menu-toggle").textContent="⋮";}});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){$("sidebar").classList.remove("menu-open");$("sidebar").setAttribute("aria-hidden","true");$("menu-toggle").setAttribute("aria-expanded","false");$("menu-toggle").textContent="⋮";}});
 function installMobileBackHandling(){
  if(window.__nsmsBackHandlerInstalled)return;
  window.__nsmsBackHandlerInstalled=true;
