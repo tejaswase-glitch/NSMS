@@ -41,21 +41,19 @@ $("menu-toggle").addEventListener("click",()=>{const open=$("sidebar").classList
 document.addEventListener("click",ev=>{if(window.matchMedia("(max-width:720px)").matches&&$("sidebar").classList.contains("menu-open")&&!ev.target.closest("#sidebar")&&!ev.target.closest("#menu-toggle")){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");}});
 function installMobileBackHandling(){
-  if(window.__nsmsBackHandlerInstalled)return;
-  window.__nsmsBackHandlerInstalled=true;
-  const addBackGuard=()=>history.pushState({nsmsBackGuard:true},"",location.href);
-  addBackGuard();
-  window.addEventListener("popstate",()=>{
-    // Immediately restore a history entry so Android/browser Back stays inside NSMS.
-    addBackGuard();
-    if(document.querySelector("dialog[open]")){document.querySelector("dialog[open]").close();return;}
-    if($("sidebar").classList.contains("menu-open")){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");return;}
-    if(state.currentView!=="overview"){setView("overview");return;}
-    const stay=window.confirm("Do you want to leave NSMS?\n\nTap Cancel to stay in the software. To close it, use Android Recent Apps.");
-    if(stay)notify("NSMS is still open. Use your phone's Recent Apps screen to close it. Your login session remains saved.");
-  });
-  // Re-arm the guard when the app returns to the foreground.
-  window.addEventListener("pageshow",()=>{if(!history.state?.nsmsBackGuard)addBackGuard();});
+ if(window.__nsmsBackHandlerInstalled)return;
+ window.__nsmsBackHandlerInstalled=true;
+ const arm=()=>history.pushState({nsmsBackGuard:true},"",location.href);
+ arm();
+ window.addEventListener("popstate",()=>{
+  if(document.querySelector("dialog[open]")){document.querySelector("dialog[open]").close();arm();return;}
+  if($("sidebar").classList.contains("menu-open")){$("sidebar").classList.remove("menu-open");$("menu-toggle").setAttribute("aria-expanded","false");arm();return;}
+  if(state.currentView!=="overview"){setView("overview");arm();return;}
+  const leave=window.confirm("You are on the NSMS dashboard. Do you want to leave NSMS?");
+  if(!leave){arm();return;}
+  // Do not add another history guard: allow the browser's normal Back action to leave the site.
+ });
+ window.addEventListener("pageshow",()=>{if(!history.state?.nsmsBackGuard)arm();});
 }
 
 $("student-search").addEventListener("input",()=>loadStudents());$("student-year").addEventListener("change",()=>loadStudents());
